@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Пекарня «Ромовая баба» | Барнаул</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bread: {
+                            light: '#F5F5DC',
+                            DEFAULT: '#D2B48C',
+                            warm: '#A0522D',
+                            dark: '#5D2E12'
+                        },
+                        textmain: '#3E2723',
+                        textlight: '#795548'
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        html { scroll-behavior: smooth; }
+        [x-cloak] { display: none !important; }
+
+        .glass-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .hero-img-fix {
+            filter: brightness(0.85);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        .animate-delay-200 { animation-delay: 0.2s; }
+        .animate-delay-400 { animation-delay: 0.4s; }
+
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(93, 46, 18, 0.15);
+        }
+
+        .tab-active {
+            background-color: #A0522D;
+            color: white;
+        }
+        .tab-inactive {
+            background-color: rgba(160, 82, 45, 0.1);
+            color: #A0522D;
+        }
+
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+
+        .stars { color: #F59E0B; }
+        
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .snap-container {
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+        }
+        .snap-item {
+            scroll-snap-align: start;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(160, 82, 45, 0.5);
+        }
+    </style>
+</head>
+<body class="font-sans text-textmain bg-[#FFFBF5] antialiased"
+      x-data="{
+          isMobileMenuOpen: false,
+          activeCategory: 'all',
+          modalImage: null,
+          whatsappLink: 'https://wa.me/79619915611',
+          menuItems: [
+              { id: 2, category: 'pastry', name: 'Ромовая баба', desc: 'Фирменная пропитка, помадка и изюм', price: '150 ₽', img: 'https://image.qwenlm.ai/public_source/57121bd5-c3fb-41da-ba48-b6882aecab0b/175033138-0ca8-45d4-aee2-003bcfa82180.png' },
+              { id: 3, category: 'pastry', name: 'Сочень с творогом', desc: 'Нежное песочное тесто и много творога', price: '90 ₽', img: 'https://image.qwenlm.ai/public_source/57121bd5-c3fb-41da-ba48-b6882aecab0b/176aaa6e8-82c5-44b5-90d0-886e77945a40.png' },
+              { id: 4, category: 'pastry', name: 'Булочка с корицей', desc: 'Ароматная корица и сливочная глазурь', price: '110 ₽', img: 'https://image.qwenlm.ai/public_source/57121bd5-c3fb-41da-ba48-b6882aecab0b/1d3ec0275-9692-45a4-a91b-c3807db2a0bd.png' },
+              { id: 5, category: 'pies', name: 'Пирог с мясом', desc: 'Сытная начинка в дрожжевом тесте', price: '650 ₽', img: 'https://image.qwenlm.ai/public_source/57121bd5-c3fb-41da-ba48-b6882aecab0b/18d18a85d-c386-4823-94b7-1ff36dc33151.png' },
+              { id: 6, category: 'pies', name: 'Киш Лорен', desc: 'Открытый пирог на песочном тесте', price: '720 ₽', img: 'https://image.qwenlm.ai/public_source/57121bd5-c3fb-41da-ba48-b6882aecab0b/1d3b0fb1d-f28d-493a-8d4b-2166b50e42ae.png' },
+              { id: 7, category: 'pies', name: 'Пирог с горбушей', desc: 'Нежная рыба и рис в слоеном тесте', price: '800 ₽', img: 'https://image.qwenlm.ai/public_source/57121bd5-c3fb-41da-ba48-b6882aecab0b/1b6906d20-5d60-4f74-8213-8f059bdf98af.png' },
+              { id: 101, category: 'our-menu', name: 'Слойка с яблоком', desc: 'Нежное слоёное тесто с яблочной начинкой', price: '45 ₽', img: 'images4.jpg' },
+              { id: 102, category: 'our-menu', name: 'Ватрушка с творогом', desc: 'Классическая ватрушка с нежным творогом', price: '50 ₽', img: 'images5.jpg' },
+              { id: 103, category: 'our-menu', name: 'Пирожок с мясом', desc: 'Сытный пирожок с говядиной и луком', price: '55 ₽', img: 'images6.jpg' },
+              { id: 104, category: 'our-menu', name: 'Булочка с корицей', desc: 'Ароматная булочка с корицей и сахаром', price: '60 ₽', img: 'images7.jpg' },
+              { id: 105, category: 'our-menu', name: 'Пончик глазированный', desc: 'Воздушный пончик с сахарной глазурью', price: '70 ₽', img: 'images8.jpg' },
+              { id: 106, category: 'our-menu', name: 'Пирожное «Картошка»', desc: 'Любимое пирожное с какао и орехами', price: '75 ₽', img: 'images9.jpg' },
+              { id: 107, category: 'our-menu', name: 'Рогалик с вишней', desc: 'Хрустящий рогалик с вишнёвой начинкой', price: '80 ₽', img: 'images10.jpg' }
+          ],
+          reviews: [
+              { name: 'Анна К.', text: 'Лучшая ромовая баба в городе! Пропитка в меру, вкус как у бабушки. Хожу сюда каждую неделю.', rating: 5 },
+              { name: 'Дмитрий П.', text: 'Заказываю пироги на корпоративы. Всегда свежее, вкуснейшее тесто и щедрая начинка. Рекомендую!', rating: 5 },
+              { name: 'Елена М.', text: 'Сочень с творогом — просто объедение! Творог нежный, тесто тает во рту. Дети в восторге.', rating: 5 },
+              { name: 'Сергей В.', text: 'Киш Лорен потрясающий! Как в Париже, только по-домашнему. Очень уютная пекарня.', rating: 4 },
+              { name: 'Ольга Т.', text: 'Слойки просто тают во рту! Обязательно вернусь за добавкой.', rating: 5 },
+              { name: 'Игорь С.', text: 'Отличный выбор свежей выпечки, цены очень приятные.', rating: 4 },
+              { name: 'Марина Л.', text: 'Всегда покупаем хлеб только здесь. Спасибо за качество!', rating: 5 },
+              { name: 'Артём К.', text: 'Пирожки с мясом — лучшие в городе. Уютное место и быстрое обслуживание.', rating: 5 }
+          ],
+          addresses: [
+              { text: 'ул. 280-летия Барнаула, 24', link: 'https://2gis.ru/barnaul/search/ул. 280-летия Барнаула, 24' },
+              { text: 'пр. Красноармейский, 69Б', link: 'https://2gis.ru/barnaul/search/пр. Красноармейский, 69Б' },
+              { text: 'ул. Попова, 162', link: 'https://2gis.ru/barnaul/search/ул. Попова, 162' },
+              { text: 'пр. Ленина, 47', link: 'https://2gis.ru/barnaul/search/пр. Ленина, 47' },
+              { text: 'ул. Гущина, 182', link: 'https://2gis.ru/barnaul/search/ул. Гущина, 182' },
+              { text: 'пр. Социалистический, 38', link: 'https://2gis.ru/barnaul/search/пр. Социалистический, 38' }
+          ],
+          filteredItems() {
+              if (this.activeCategory === 'all') return this.menuItems;
+              return this.menuItems.filter(item => item.category === this.activeCategory);
+          },
+          openModal(imgUrl) {
+              this.modalImage = imgUrl;
+          },
+          closeModal() {
+              this.modalImage = null;
+          },
+          initDragScroll(el) {
+              let isDown = false, startX, scrollLeft;
+              el.addEventListener('mousedown', (e) => {
+                  isDown = true;
+                  el.classList.add('drag-scroll');
+                  startX = e.pageX - el.offsetLeft;
+                  scrollLeft = el.scrollLeft;
+              });
+              el.addEventListener('mouseleave', () => { isDown = false; el.classList.remove('drag-scroll'); });
+              el.addEventListener('mouseup', () => { isDown = false; el.classList.remove('drag-scroll'); });
+              el.addEventListener('mousemove', (e) => {
+                  if (!isDown) return;
+                  e.preventDefault();
+                  const x = e.pageX - el.offsetLeft;
+                  const walk = (x - startX) * 2;
+                  el.scrollLeft = scrollLeft - walk;
+              });
+          }
+      }" 
+      x-init="setTimeout(() => { lucide.createIcons(); const menus = document.querySelectorAll('.drag-scroll-container'); menus.forEach(el => { if (el) Alpine.$data(document.body).initDragScroll(el); }); }, 300)">
+
+    <!-- Mobile Menu Overlay -->
+    <div x-cloak x-show="isMobileMenuOpen" x-transition.opacity.duration.300ms
+         class="fixed inset-0 z-50 bg-black/50" @click.self="isMobileMenuOpen = false">
+        <div x-show="isMobileMenuOpen" x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
+             class="absolute right-0 top-0 h-full w-72 bg-white shadow-2xl p-8 flex flex-col">
+            <button @click="isMobileMenuOpen = false" class="self-end mb-8 p-2 hover:bg-bread-light rounded-full">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <nav class="flex flex-col space-y-6 text-lg font-medium">
+                <a href="#menu" @click="isMobileMenuOpen = false" class="hover:text-bread-warm transition-colors">Меню</a>
+                <a href="#reviews" @click="isMobileMenuOpen = false" class="hover:text-bread-warm transition-colors">Отзывы</a>
+                <a href="#contacts" @click="isMobileMenuOpen = false" class="hover:text-bread-warm transition-colors">Адреса</a>
+            </nav>
+            <a :href="whatsappLink" target="_blank" class="mt-12 flex justify-center px-6 py-3 bg-bread-warm text-white rounded-full hover:bg-bread-dark transition-all items-center font-bold">
+                <i data-lucide="message-circle" class="w-4 h-4 mr-2"></i> WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div x-cloak x-show="modalImage" x-transition.opacity.duration.300ms
+         class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 cursor-pointer" @click.self="closeModal()">
+        <div class="relative max-w-lg w-full animate-fade-in-up">
+            <button @click="closeModal()" class="absolute -top-10 right-0 p-2 text-white/80 hover:text-white">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+            <img :src="modalImage" class="w-full rounded-3xl shadow-2xl" alt="Увеличенное изображение">
+        </div>
+    </div>
+
+    <header class="fixed top-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-md border-b border-bread-light transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
+            <a href="#" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-bread-warm rounded-full flex items-center justify-center">
+                    <i data-lucide="croissant" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="font-serif text-xl md:text-2xl font-bold text-bread-dark">Ромовая баба</span>
+            </a>
+            <nav class="hidden md:flex space-x-8 font-medium">
+                <a href="#menu" class="hover:text-bread-warm transition-colors">Меню</a>
+                <a href="#reviews" class="hover:text-bread-warm transition-colors">Отзывы</a>
+                <a href="#contacts" class="hover:text-bread-warm transition-colors">Адреса</a>
+            </nav>
+            <a :href="whatsappLink" target="_blank" class="hidden md:flex px-6 py-2.5 bg-[#25D366] text-white rounded-full hover:bg-[#1DA851] transition-all items-center font-medium">
+                <i data-lucide="message-circle" class="w-4 h-4 mr-2"></i> WhatsApp
+            </a>
+            <button @click="isMobileMenuOpen = true" class="md:hidden p-2 hover:bg-bread-light rounded-full transition-colors">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="pt-20">
+        <!-- Hero Section -->
+        <section class="relative h-[85vh] min-h-[600px] flex items-center justify-center text-center px-4 overflow-hidden">
+            <img src="https://image.qwenlm.ai/public_source/57121bd5-c3fb-41da-ba48-b6882aecab0b/184a8fa91-74cf-4a29-80e5-fd1686a96a03.png" alt="Интерьер пекарни" class="absolute inset-0 w-full h-full object-cover hero-img-fix">
+            <div class="relative glass-box p-8 md:p-16 rounded-[2.5rem] max-w-3xl animate-fade-in-up">
+                <div class="inline-block px-4 py-1.5 bg-white/20 rounded-full text-white/90 text-sm font-medium mb-6">
+                    🌾 Свежая выпечка каждый день
+                </div>
+                <h1 class="text-4xl md:text-6xl font-serif font-bold text-white mb-6 drop-shadow-md leading-tight">
+                    Вкус, который <br> возвращает в детство
+                </h1>
+                <p class="text-lg md:text-xl text-white/90 mb-10 leading-relaxed font-medium">
+                    Свежая выпечка и домашние пироги в&nbsp;Барнауле.<br class="hidden md:block"> Готовим с любовью каждый день.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="#menu" class="px-10 py-4 bg-white text-bread-dark rounded-full font-bold shadow-lg hover:scale-105 transition-all duration-300">Смотреть меню</a>
+                    <a :href="whatsappLink" target="_blank" class="px-10 py-4 bg-bread-warm text-white rounded-full font-bold shadow-lg hover:bg-bread-dark hover:scale-105 transition-all duration-300">Заказать</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advantages -->
+        <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="text-center p-6">
+                    <div class="w-14 h-14 mx-auto mb-4 bg-bread-light/30 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="wheat" class="w-7 h-7 text-bread-warm"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base mb-1">Свежие ингредиенты</h3>
+                    <p class="text-textlight text-xs md:text-sm">Только натуральные продукты</p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-14 h-14 mx-auto mb-4 bg-bread-light/30 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="clock" class="w-7 h-7 text-bread-warm"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base mb-1">Свежая выпечка</h3>
+                    <p class="text-textlight text-xs md:text-sm">Печём с утра каждый день</p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-14 h-14 mx-auto mb-4 bg-bread-light/30 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="heart" class="w-7 h-7 text-bread-warm"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base mb-1">С любовью</h3>
+                    <p class="text-textlight text-xs md:text-sm">Рецепты от наших бабушек</p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-14 h-14 mx-auto mb-4 bg-bread-light/30 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="truck" class="w-7 h-7 text-bread-warm"></i>
+                    </div>
+                    <h3 class="font-bold text-sm md:text-base mb-1">Доставка</h3>
+                    <p class="text-textlight text-xs md:text-sm">По всему Барнаулу</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="py-24">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-5xl font-serif font-bold mb-4">Наше меню</h2>
+                    <p class="text-textlight max-w-xl mx-auto">Попробуйте нашу фирменную выпечку и домашние пироги, приготовленные по традиционным рецептам</p>
+                </div>
+
+                <!-- Category Tabs -->
+                <div class="flex justify-center gap-3 mb-12 flex-wrap">
+                    <button @click="activeCategory = 'all'" :class="activeCategory === 'all' ? 'tab-active' : 'tab-inactive'" class="px-6 py-2.5 rounded-full font-medium transition-all duration-300 text-sm md:text-base">Все</button>
+                    <button @click="activeCategory = 'pastry'" :class="activeCategory === 'pastry' ? 'tab-active' : 'tab-inactive'" class="px-6 py-2.5 rounded-full font-medium transition-all duration-300 text-sm md:text-base">Выпечка</button>
+                    <button @click="activeCategory = 'pies'" :class="activeCategory === 'pies' ? 'tab-active' : 'tab-inactive'" class="px-6 py-2.5 rounded-full font-medium transition-all duration-300 text-sm md:text-base">Пироги</button>
+                    <button @click="activeCategory = 'our-menu'" :class="activeCategory === 'our-menu' ? 'tab-active' : 'tab-inactive'" class="px-6 py-2.5 rounded-full font-medium transition-all duration-300 text-sm md:text-base">Наше меню</button>
+                </div>
+
+                <!-- Menu Horizontal Scroll with Arrows (positioned outside container) -->
+                <div class="relative">
+                    <button @click="$refs.menuScroll.scrollBy({left: -300, behavior: 'smooth'})" 
+                            class="hidden md:flex absolute left-0 -ml-14 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white/90 rounded-full shadow-lg items-center justify-center hover:bg-bread-warm hover:text-white transition-all">
+                        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                    </button>
+                    <button @click="$refs.menuScroll.scrollBy({left: 300, behavior: 'smooth'})" 
+                            class="hidden md:flex absolute right-0 -mr-14 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white/90 rounded-full shadow-lg items-center justify-center hover:bg-bread-warm hover:text-white transition-all">
+                        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                    </button>
+                    
+                    <div x-ref="menuScroll" class="snap-container drag-scroll-container flex overflow-x-auto scrollbar-hide gap-6 pb-4 px-4" @mousedown.prevent>
+                        <template x-for="item in filteredItems()" :key="item.id">
+                            <div class="snap-item min-w-[280px] w-72 bg-white rounded-3xl overflow-hidden shadow-sm border border-bread-light card-hover transition-all duration-300">
+                                <div class="relative cursor-pointer group" @click="openModal(item.img)">
+                                    <img :src="item.img" :alt="item.name" class="h-56 w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
+                                        <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-white/90 rounded-full p-3">
+                                            <i data-lucide="zoom-in" class="w-5 h-5 text-bread-dark"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-6">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="font-bold text-lg" x-text="item.name"></h3>
+                                        <span class="inline-block px-2.5 py-0.5 bg-bread-light/30 rounded-full text-xs font-medium text-bread-warm" x-text="item.category === 'pastry' ? 'Выпечка' : (item.category === 'pies' ? 'Пирог' : 'Наше меню')"></span>
+                                    </div>
+                                    <p class="text-textlight text-sm mb-5 h-10 overflow-hidden" x-text="item.desc"></p>
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-bold text-bread-warm text-xl" x-text="item.price"></span>
+                                        <a :href="whatsappLink" target="_blank" class="px-5 py-2.5 bg-bread-warm text-white rounded-full text-sm font-medium hover:bg-bread-dark transition-colors flex items-center gap-2">
+                                            <i data-lucide="shopping-bag" class="w-4 h-4"></i> Заказать
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reviews Section -->
+        <section id="reviews" class="py-24 bg-bread-light/30">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-5xl font-serif font-bold mb-4">Отзывы наших гостей</h2>
+                    <p class="text-textlight max-w-xl mx-auto">Более 5000 довольных клиентов за 8 лет работы</p>
+                </div>
+                
+                <!-- Reviews Horizontal Scroll with Arrows (positioned outside container) -->
+                <div class="relative">
+                    <button @click="$refs.reviewsScroll.scrollBy({left: -300, behavior: 'smooth'})" 
+                            class="hidden md:flex absolute left-0 -ml-14 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white/90 rounded-full shadow-lg items-center justify-center hover:bg-bread-warm hover:text-white transition-all">
+                        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                    </button>
+                    <button @click="$refs.reviewsScroll.scrollBy({left: 300, behavior: 'smooth'})" 
+                            class="hidden md:flex absolute right-0 -mr-14 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white/90 rounded-full shadow-lg items-center justify-center hover:bg-bread-warm hover:text-white transition-all">
+                        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                    </button>
+                    
+                    <div x-ref="reviewsScroll" class="snap-container drag-scroll-container flex overflow-x-auto scrollbar-hide gap-6 pb-8 pt-2 px-4" @mousedown.prevent>
+                        <template x-for="(review, index) in reviews" :key="index">
+                            <div class="snap-item min-w-[280px] w-72 bg-white p-6 pt-20 rounded-3xl border border-bread-light card-hover transition-all duration-300 relative">
+                                <!-- Avatar repositioned for better spacing -->
+                                <div class="absolute top-5 left-6">
+                                    <div class="w-10 h-10 bg-bread-warm rounded-full flex items-center justify-center text-white font-bold text-lg shadow-sm" x-text="review.name[0]"></div>
+                                </div>
+                                <div class="flex gap-1 mb-4 stars">
+                                    <template x-for="s in 5" :key="s">
+                                        <i :data-lucide="s <= review.rating ? 'star' : 'star'" :class="s <= review.rating ? 'fill-current' : 'text-bread-light'" class="w-4 h-4"></i>
+                                    </template>
+                                </div>
+                                <p class="text-textmain text-sm leading-relaxed mb-4" x-text="review.text"></p>
+                                <p class="font-bold text-sm text-bread-warm" x-text="review.name"></p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Banner -->
+        <section class="py-20 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-r from-bread-dark to-bread-warm"></div>
+            <div class="relative max-w-4xl mx-auto px-4 text-center">
+                <h2 class="text-3xl md:text-5xl font-serif font-bold text-white mb-6">Закажите пироги на праздник</h2>
+                <p class="text-white/80 text-lg mb-10 max-w-2xl mx-auto">Именины, корпоратив или просто семейный ужин — наши пироги сделают ваш стол особенным. Принимаем заказы заранее!</p>
+            </div>
+        </section>
+
+        <!-- Contacts Section - Addresses Grid with Glassmorphism -->
+        <section id="contacts" class="py-24 bg-bread-dark text-white">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-serif font-bold mb-4">Наши адреса</h2>
+                    <p class="text-white/80 text-lg">Выберите ближайшую пекарню или свяжитесь с нами</p>
+                </div>
+                
+                <!-- Phone Number - Elegant outline style -->
+                <div class="text-center mb-12">
+                    <a href="tel:+79619915611" class="inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-lg border-2 border-amber-400/60 text-white hover:bg-white/10 hover:border-amber-400 transition-all duration-300">
+                        <i data-lucide="phone" class="w-6 h-6 text-amber-400"></i>
+                        Единый номер: +7 (961) 991-56-11
+                    </a>
+                </div>
+                
+                <!-- Addresses Grid with Glassmorphism effect -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <template x-for="(addr, idx) in addresses" :key="idx">
+                        <a :href="addr.link" target="_blank" 
+                           class="group glass-card p-6 rounded-2xl transition-all duration-300 flex items-start gap-4 hover:-translate-y-1">
+                            <div class="w-10 h-10 bg-bread-warm/80 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-bread-warm transition-colors">
+                                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-white group-hover:text-amber-200 transition-colors" x-text="addr.text"></p>
+                                <span class="inline-flex items-center gap-1 mt-2 text-sm text-white/70 group-hover:text-white transition-colors">
+                                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    Открыть в 2ГИС
+                                </span>
+                            </div>
+                        </a>
+                    </template>
+                </div>
+                
+                <!-- WhatsApp & Call Buttons -->
+                <div class="flex flex-wrap justify-center gap-4 mt-12">
+                    <a :href="whatsappLink" target="_blank" class="inline-flex items-center px-8 py-4 bg-[#25D366] rounded-2xl font-bold hover:bg-[#1DA851] transition-colors">
+                        <i data-lucide="message-circle" class="w-5 h-5 mr-2"></i> Написать в WhatsApp
+                    </a>
+                    <a href="tel:+79619915611" class="inline-flex items-center px-8 py-4 bg-white/10 border border-white/20 rounded-2xl font-bold hover:bg-white/20 transition-colors">
+                        <i data-lucide="phone" class="w-5 h-5 mr-2"></i> Позвонить
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-8 text-center text-textlight bg-bread-light/20 border-t border-bread-light">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p>© 2026 Пекарня «Ромовая баба». Барнаул.</p>
+            <div class="flex gap-6">
+                <a href="#" class="hover:text-bread-warm transition-colors">
+                    <i data-lucide="instagram" class="w-5 h-5"></i>
+                </a>
+                <a href="#" class="hover:text-bread-warm transition-colors">
+                    <i data-lucide="facebook" class="w-5 h-5"></i>
+                </a>
+                <a href="#" class="hover:text-bread-warm transition-colors">
+                    <i data-lucide="vk" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
